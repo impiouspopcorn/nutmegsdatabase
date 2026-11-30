@@ -53,7 +53,7 @@ Claude artifact (file `data/tracker.json`); its link is in the owner's project i
 ## Audiences (learned from the owner)
 - George (GW catch-up): board member. Only very high-level items: strategic decisions, risks that need his weight, resourcing, major milestones. No operational detail (e.g. Football Rebooted data issues) and nothing he has already heard.
 - Energy Services weekly (Mon 8:30, formerly "HS weekly"): George's department meeting (field services incl. metering and solar). Only critical, very high-level updates relevant that week – e.g. the strategy launch, events. Plug-in solar is always of interest, at headline level only.
-- Days panel: log only notable, one-off meetings (AI Council, SGG, Football Rebooted, external meetings). Never recurring ones (start/end of week team meetings, ES weekly, PR weekly, George catch-up).
+- Days panel: log notable, one-off meetings (AI Council, SGG, Football Rebooted, external meetings) and the 1:1s with George and with Ellis, which she preps for (owner, 30 Nov 2026). Never other recurring ones (start/end of week team meetings, ES weekly, PR weekly).
 
 ## OneNote conventions (agreed 20 Nov 2026; key shown on the This week page)
 - Tick = done. "→ next step" = progressed, not finished: log it as a project update with the new `next`.
@@ -74,7 +74,7 @@ Claude artifact (file `data/tracker.json`); its link is in the owner's project i
 
 ## Context
 - Social Spark is a social-housing solar initiative run by George and Caitlin – not a sustainability team project.
-- Recurring meetings never go on the days panel; monthly LT feedback and the EV bi-weekly (owner asked, 23 Nov 2026) are the exceptions and are shown.
+- Recurring meetings never go on the days panel; monthly LT feedback, the EV bi-weekly (owner asked, 23 Nov 2026) and the 1:1s with George and Ellis (owner asked, 30 Nov 2026) are the exceptions and are shown.
 
 ## Board report and newsletter
 - The Briefs tab has Board report and Newsletter views for any month, built from that month's updates and wins, grouped by pillar. Pillar columns follow the monthly-sustainability-reporting skill.
