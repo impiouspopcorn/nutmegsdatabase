@@ -18,7 +18,7 @@ Claude artifact (file `data/tracker.json`); its link is in the owner's project i
 - `meta.updated` – date of the last check-in.
 - `week` – `label`, `days[{date, items[], note}]`, `priorities{must,should,iftime,ahead}[{text,pid,done}]` (`iftime` = optional work this week only; `ahead` = Looking ahead, its own section), `added[]` (new tasks mid-week), `ellis[]` + `ellisNote`, `george[]` (GW catch-up points), `esweekly[]` + `esNote` (Energy Services weekly, Mon 8:30), `waiting[]` (see Rules), `super6` (weekly reminder text). List items are `{text,pid,done}`.
 - Copy for OneNote follows the owner's OneNote order: Tasks at start of the week, Ellis work this week, GW catch-up, ES Weekly, Super 6.
-- `projects[]` – `id, theme` (strategy pillar: Net zero pathway | Fair transition | Data & innovation | Embed in decisions | Supply chain | Team & admin; `area` keeps the old grouping), `title, detail, status, rag, flag, owner, due, next, why, decision, updates[{date,status,text}]` (newest first).
+- `projects[]` – `id, theme` (strategy pillar: Net zero pathway | Fair transition | Data & innovation | Embed in decisions | Supply chain | Team & admin; `area` keeps the old grouping), `claudeProject, title, detail, status, rag, flag, owner, due, next, why, decision, updates[{date,status,text}]` (newest first).
 - `wins[]` – `date (YYYY-MM or YYYY-MM-DD), title, impact, evidence|null, who (Ella|Ellis|Team), pid`.
 
 ## Rules
@@ -80,3 +80,4 @@ Claude artifact (file `data/tracker.json`); its link is in the owner's project i
 - The Briefs tab has Board report and Newsletter views for any month, built from that month's updates and wins, grouped by pillar. Pillar columns follow the monthly-sustainability-reporting skill.
 - Before drafting the monthly board paper: check memory and past chats for anything this month not yet in Nutmeg, log it, then pre-fill the skill's input template from Nutmeg. After the board paper is approved, log anything new it contains back into Nutmeg.
 - New projects must be given a pillar.
+- Every project has a `claudeProject` field, and new projects must be tagged when they're created (owner, 29 Dec 2026). Use exactly one of: `EDF & strategy` | `SGG` | `NZTP & suppliers` | `Comms & engagement` | `People & partnerships` | `Plug-in solar / commercial` | `Nutmeg only`. Say which tag you chose in the summary; ask if none fits.
