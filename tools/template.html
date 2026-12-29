@@ -244,6 +244,9 @@ const fmtLong=s=>{const d=parse(s);return `${DOW[d.getDay()]} ${d.getDate()} ${M
 const daysTo=s=>Math.round((parse(s)-today())/864e5);
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const latest=p=>(p.updates&&p.updates[0])||null;
+// Projects tab order: latest dated update first; `at` (ISO time) breaks same-day ties; edits made on the page count too.
+const updatedAt=p=>{const u=latest(p)||{},a=u.at||u.date||"",o=(OVR[p.id]||{}).at||"";return a>o?a:o};
+const byUpdated=(a,b)=>updatedAt(b).localeCompare(updatedAt(a))||b.id.localeCompare(a.id);
 const isBlocked=p=>/block/i.test(p.flag||"");
 const ragPill=r=>`<span class="pill rag-${esc(r)}"><span class="dot"></span>${esc(r||"Not rated")}</span>`;
 
@@ -363,12 +366,13 @@ function renderProjects(m){
      <div class="seg" role="group" aria-label="Status">${Object.keys(GROUPS).map(g=>`<button data-g="${g}" aria-pressed="${state.group===g}">${g}</button>`).join("")}</div>
      <div class="chips" role="group" aria-label="RAG">${["Red","Amber","Green","Grey"].map(r=>`<button class="chip" data-r="${r}" aria-pressed="${state.rags.has(r)}"><span class="dot ${r}"></span>${r}</button>`).join("")}</div>
    </div>
+   <div class="small-note" style="margin:0 0 10px">Most recently updated first.</div>
    <div class="grid" id="cards"></div></section>`;
   const draw=()=>{
     const q=state.q.toLowerCase();
     const list=D.projects.filter(GROUPS[state.group]).filter(p=>state.theme==="All"||p.theme===state.theme)
       .filter(p=>!state.rags.size||state.rags.has(p.rag))
-      .filter(p=>!q||JSON.stringify(p).toLowerCase().includes(q));
+      .filter(p=>!q||JSON.stringify(p).toLowerCase().includes(q)).sort(byUpdated);
     const c=document.getElementById("cards");
     c.innerHTML=list.length?list.map(p=>{const u=latest(p);return `<button class="card ${p.status==="Complete"?"complete":""}" data-open="${p.id}">
       <div class="head"><span class="mono muted">${esc(p.id)} · ${esc(p.theme||"")}</span>${ragPill(p.rag)}</div>
