@@ -279,7 +279,7 @@ function start(data){
 function shell(){
   const locked=BOOT.mode!=="plain";
   app.innerHTML=`<header class="top"><div class="wrap">
-    <div class="brand"><h1>Nutmeg</h1><span class="mono">Last check-in ${esc(fmt(D.meta.updated))}</span></div>
+    <div class="brand"><h1>Nutmeg</h1><span class="mono">Updated ${esc(D.meta.updatedAt?new Date(D.meta.updatedAt).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"}):fmt(D.meta.updated))}</span></div>
     <nav class="tabs" aria-label="Views">
       ${[["week","This week"],["projects","Projects"],["wins","Wins"],["briefs","Briefs"]].map(([k,l])=>`<button data-v="${k}">${l}</button>`).join("")}
     </nav>

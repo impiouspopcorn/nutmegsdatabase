@@ -15,7 +15,7 @@ Claude artifact (file `data/tracker.json`); its link is in the owner's project i
 5. Check the public file contains no plaintext project names before pushing.
 
 ## Data shape (tracker.json)
-- `meta.updated` – date of the last check-in.
+- `meta.updated` – date of the last check-in. `meta.updatedAt` – ISO time (UTC) of this rebuild; set it at every update. The header shows it so the owner can tell whether she is on the latest version.
 - `week` – `label`, `days[{date, items[], note}]`, `priorities{must,should,iftime,ahead}[{text,pid,done}]` (`iftime` = optional work this week only; `ahead` = Looking ahead, its own section), `added[]` (new tasks mid-week), `ellis[]` + `ellisNote`, `george[]` (GW catch-up points), `esweekly[]` + `esNote` (Energy Services weekly, Mon 8:30), `waiting[]` (see Rules), `super6` (weekly reminder text). List items are `{text,pid,done}`.
 - Copy for OneNote follows the owner's OneNote order: Tasks at start of the week, Ellis work this week, GW catch-up, ES Weekly, Super 6.
 - `projects[]` – `id, theme` (strategy pillar: Net zero pathway | Fair transition | Data & innovation | Embed in decisions | Supply chain | Team & admin; `area` keeps the old grouping), `claudeProject, title, detail, status, rag, flag, owner, due, next, why, decision, updates[{date,at,status,text}]` (newest first). The Projects tab always lists the most recently updated project first (owner, 29 Dec 2026), so give each new update an `at` ISO time (UTC, starting with the same `date`) to order same-day updates. Bulk housekeeping such as retagging gets no update line, so it doesn't reorder the list.
