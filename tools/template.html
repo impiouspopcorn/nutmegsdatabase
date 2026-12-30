@@ -119,6 +119,7 @@ section.view{display:grid;gap:22px}
 .card h3{font-size:15px;font-family:var(--f-body);font-weight:600;letter-spacing:0}
 .card .latest{font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .card .flag{font-size:12px;color:var(--ink)}
+.kr{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.kr p{margin:0 0 6px}
 .card.complete{background:var(--sunk)}
 .card.complete h3{color:var(--muted)}
 .empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--r)}
@@ -268,20 +269,20 @@ function editForm(p){
 function start(data){
   D=data;D.projects.forEach(p=>P[p.id]=p);
   const s=new Date(today());s.setDate(s.getDate()-14);state.since=iso(s);state.month=iso(today()).slice(0,7);
-  const h=(location.hash||"").slice(1);if(["week","projects","wins","briefs"].includes(h))state.view=h;
+  const h=(location.hash||"").slice(1);if(["week","okrs","projects","wins","briefs"].includes(h))state.view=h;
   shell();render();
   D.projects.forEach(p=>p._base={theme:p.theme,rag:p.rag,status:p.status,owner:p.owner});
   if(BOOT.mode==="plain"&&window.claude&&claude.use){claude.use("db").then(db=>{if(!db)return;DB=db;
     db.collection("overrides").onSnapshot(snap=>{OVR={};snap.docs.forEach(d=>OVR[d.id]=d.data()||{});applyOverrides();render();
       const sh=document.getElementById("sheet");if(sh&&sh.open&&sh.dataset.pid)openProject(sh.dataset.pid)},()=>{})}).catch(()=>{})}
-  window.addEventListener("hashchange",()=>{const v=location.hash.slice(1);if(["week","projects","wins","briefs"].includes(v)){state.view=v;render()}});
+  window.addEventListener("hashchange",()=>{const v=location.hash.slice(1);if(["week","okrs","projects","wins","briefs"].includes(v)){state.view=v;render()}});
 }
 function shell(){
   const locked=BOOT.mode!=="plain";
   app.innerHTML=`<header class="top"><div class="wrap">
     <div class="brand"><h1>Nutmeg</h1><span class="mono">Updated ${esc(D.meta.updatedAt?new Date(D.meta.updatedAt).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"}):fmt(D.meta.updated))}</span></div>
     <nav class="tabs" aria-label="Views">
-      ${[["week","This week"],["projects","Projects"],["wins","Wins"],["briefs","Briefs"]].map(([k,l])=>`<button data-v="${k}">${l}</button>`).join("")}
+      ${[["week","This week"],["okrs","OKRs"],["projects","Projects"],["wins","Wins"],["briefs","Briefs"]].map(([k,l])=>`<button data-v="${k}">${l}</button>`).join("")}
     </nav>
     ${locked?'<button class="iconbtn" id="lockbtn" title="Lock this device">Lock</button>':""}
   </div></header>
@@ -298,7 +299,7 @@ function shell(){
 function render(){
   app.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===state.view?"page":"false"));
   const m=document.getElementById("main");
-  ({week:renderWeek,projects:renderProjects,wins:renderWins,briefs:renderBriefs})[state.view](m);
+  ({week:renderWeek,okrs:renderOkrs,projects:renderProjects,wins:renderWins,briefs:renderBriefs})[state.view](m);
 }
 function idLink(id){return id&&P[id]?`<button class="linkid" data-open="${esc(id)}">${esc(id)}</button>`:""}
 function wireOpen(root){root.querySelectorAll("[data-open]").forEach(el=>el.addEventListener("click",e=>{e.stopPropagation();openProject(el.dataset.open)}))}
@@ -354,6 +355,16 @@ function renderWeek(m){
 
 /* Projects */
 const GROUPS={Active:p=>ACTIVE.includes(p.status),"Parked & backlog":p=>["Parked","Backlog","Stopped"].includes(p.status),Complete:p=>p.status==="Complete",All:()=>true};
+// OKRs: D.okrs={quarter,label,sets:[{owner,objectives:[{n,text,krs:[{n,text,pids[]}]}]}]}. [x] in the text = a target still to set.
+const okrRefs=id=>((D.okrs||{}).sets||[]).flatMap(o=>o.objectives.flatMap(b=>b.krs.filter(k=>k.pids.includes(id)).map(k=>`${o.owner} ${b.n}.${k.n}`)));
+const okrText=x=>esc(x).replace(/\[x\]/g,'<span class="pill warn">to set</span>').replace(/\[([^\]]+)\]/g,'$1 <span class="pill warn">to set</span>');
+function renderOkrs(m){
+  const O=D.okrs;if(!O){m.innerHTML='<div class="empty">No OKRs added yet.</div>';return}
+  m.innerHTML=`<section class="view"><div><h2>OKRs, ${esc(O.label)}</h2><div class="small-note">Each key result shows the projects that deliver it. Select a project to see its updates.</div></div>
+   ${O.sets.map(o=>`<h2>${esc(o.owner)}</h2>${o.objectives.map(b=>`<div class="panel"><h3>${b.n}. ${okrText(b.text)}</h3>
+    ${b.krs.map(k=>`<div class="kr"><p><b>${b.n}.${k.n}</b> ${okrText(k.text)}</p><div class="list">${k.pids.map(id=>P[id]).filter(Boolean).map(p=>`<div class="it" data-open="${p.id}"><span class="when">${esc(p.id)}</span><span><span class="ttl">${esc(p.title)}</span><small>${esc(p.status)}${p.next?" · Next: "+esc(p.next):""}</small></span>${ragPill(p.rag)}</div>`).join("")}</div></div>`).join("")}</div>`).join("")}`).join("")}</section>`;
+  wireOpen(m);
+}
 function renderProjects(m){
   const themes=["All",...PILLARS.filter(t=>D.projects.some(p=>p.theme===t))];
   const counts=Object.fromEntries(Object.keys(GROUPS).map(g=>[g,D.projects.filter(GROUPS[g]).length]));
@@ -364,26 +375,27 @@ function renderProjects(m){
      <input type="search" id="q" placeholder="Search projects, updates, people" value="${esc(state.q)}" aria-label="Search">
      <select id="th" aria-label="Strategy pillar">${themes.map(t=>`<option ${t===state.theme?"selected":""}>${esc(t)}</option>`).join("")}</select>
      <div class="seg" role="group" aria-label="Status">${Object.keys(GROUPS).map(g=>`<button data-g="${g}" aria-pressed="${state.group===g}">${g}</button>`).join("")}</div>
-     <div class="chips" role="group" aria-label="RAG">${["Red","Amber","Green","Grey"].map(r=>`<button class="chip" data-r="${r}" aria-pressed="${state.rags.has(r)}"><span class="dot ${r}"></span>${r}</button>`).join("")}</div>
+     <div class="chips" role="group" aria-label="OKR and RAG"><button class="chip" id="okr" aria-pressed="${!!state.okr}">OKRs only</button>${["Red","Amber","Green","Grey"].map(r=>`<button class="chip" data-r="${r}" aria-pressed="${state.rags.has(r)}"><span class="dot ${r}"></span>${r}</button>`).join("")}</div>
    </div>
    <div class="small-note" style="margin:0 0 10px">Most recently updated first.</div>
    <div class="grid" id="cards"></div></section>`;
   const draw=()=>{
     const q=state.q.toLowerCase();
     const list=D.projects.filter(GROUPS[state.group]).filter(p=>state.theme==="All"||p.theme===state.theme)
-      .filter(p=>!state.rags.size||state.rags.has(p.rag))
+      .filter(p=>!state.okr||okrRefs(p.id).length).filter(p=>!state.rags.size||state.rags.has(p.rag))
       .filter(p=>!q||JSON.stringify(p).toLowerCase().includes(q)).sort(byUpdated);
     const c=document.getElementById("cards");
     c.innerHTML=list.length?list.map(p=>{const u=latest(p);return `<button class="card ${p.status==="Complete"?"complete":""}" data-open="${p.id}">
       <div class="head"><span class="mono muted">${esc(p.id)} · ${esc(p.theme||"")}</span>${ragPill(p.rag)}</div>
       <h3>${esc(p.title)}${OVR[p.id]?' <span class="pill acc">Edited</span>':""}</h3>
-      <div class="row"><span class="pill ${p.status==="Complete"?"acc":""}">${esc(p.status)}</span>${p.due?`<span class="pill">Due ${esc(fmt(p.due))}</span>`:""}${isBlocked(p)?'<span class="pill alert">Blocked</span>':""}</div>
+      <div class="row"><span class="pill ${p.status==="Complete"?"acc":""}">${esc(p.status)}</span>${okrRefs(p.id).length?'<span class="pill acc">OKR</span>':""}${p.due?`<span class="pill">Due ${esc(fmt(p.due))}</span>`:""}${isBlocked(p)?'<span class="pill alert">Blocked</span>':""}</div>
       ${p.flag&&!isBlocked(p)?`<div class="flag">${esc(p.flag)}</div>`:""}
       ${u?`<div class="latest"><span class="mono">${esc(fmt(u.date))}</span> ${esc(u.text)}</div>`:""}
     </button>`}).join(""):'<div class="empty">No projects match these filters.</div>';
     wireOpen(c);
   };
   draw();
+  m.querySelector("#okr").onclick=e=>{state.okr=!state.okr;e.currentTarget.setAttribute("aria-pressed",state.okr);draw()};
   m.querySelector("#q").oninput=e=>{state.q=e.target.value;draw()};
   m.querySelector("#th").onchange=e=>{state.theme=e.target.value;draw()};
   m.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{state.group=b.dataset.g;m.querySelectorAll("[data-g]").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});
@@ -397,7 +409,7 @@ function openProject(id){
    <h2>${esc(p.title)}</h2>
    <div class="row">${ragPill(p.rag)}<span class="pill">${esc(p.status)}</span>${isBlocked(p)?'<span class="pill alert">Blocked</span>':""}</div>
    ${DB?editForm(p):(BOOT.mode!=="plain"?'<p class="small-note">To edit pillar, RAG, status or owner, open Nutmeg on your iPad.</p>':"")}
-   <dl class="kv"><dt>Owner</dt><dd>${esc(p.owner||"–")}</dd><dt>Due</dt><dd>${p.due?esc(fmtLong(p.due)):"–"}</dd><dt>Issue flag</dt><dd>${esc(p.flag||"–")}</dd><dt>Decision</dt><dd>${esc(p.decision||"–")}</dd></dl>
+   <dl class="kv"><dt>Owner</dt><dd>${esc(p.owner||"–")}</dd><dt>Due</dt><dd>${p.due?esc(fmtLong(p.due)):"–"}</dd>${okrRefs(p.id).length?`<dt>OKR</dt><dd>${esc(okrRefs(p.id).join(", "))}</dd>`:""}<dt>Issue flag</dt><dd>${esc(p.flag||"–")}</dd><dt>Decision</dt><dd>${esc(p.decision||"–")}</dd></dl>
    ${p.detail?`<div class="block"><h4>Scope</h4><p>${esc(p.detail)}</p></div>`:""}
    ${p.next?`<div class="block"><h4>Next steps</h4><p>${esc(p.next)}</p></div>`:""}
    ${p.why?`<div class="block"><h4>Background and rationale</h4><p>${esc(p.why)}</p></div>`:""}
