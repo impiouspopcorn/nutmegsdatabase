@@ -67,18 +67,20 @@ section.view{display:grid;gap:22px}
 .focus .panel{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
 .focus .n{font-family:var(--f-display);font-size:30px;line-height:1;color:var(--accent);font-weight:700}
 .focus p{margin:0;font-weight:500}
-.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.day{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px;min-height:110px;display:grid;align-content:start;gap:6px}
+.days{display:flex;gap:8px}
+.day{flex:var(--w,1) 1 0;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px;min-height:110px;display:grid;align-content:start;gap:6px}
 .day.today{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .day.past{opacity:.6}
 .day .dname{font-family:var(--f-display);font-weight:700;font-size:15px}
-.day ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.day ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,145px),1fr));gap:4px}
+.day ul.evs{display:flex;flex-wrap:wrap}
 .day li{font-size:13px;background:var(--sunk);border-radius:6px;padding:4px 7px}
 .day .dloc{font-size:12px;font-weight:600;color:var(--accent)}
 .day li.k-extra,.sw.k-extra{background:var(--green-soft)}
 .day li.k-regular,.sw.k-regular{background:var(--grey-soft)}
 .day li.k-task,.sw.k-task{background:var(--blue-soft);color:var(--blue-ink)}
 .day li.k-event,.sw.k-event{background:none;border:1px dashed var(--muted);font-style:italic}
+.day li.k-event{font-size:11px;line-height:1.3;padding:2px 6px;color:var(--muted)}
 .daykey{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:12px;color:var(--muted)}
 .daykey span{display:inline-flex;align-items:center;gap:6px}
 .sw{width:16px;height:12px;border-radius:3px;display:inline-block}
@@ -180,7 +182,7 @@ footer .wrap{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;
 .lock label.chk{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
 .lock .err{color:var(--red);font-size:13px;min-height:1.2em}
 
-@media (max-width:860px){.split{grid-template-columns:1fr}.days{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+@media (max-width:860px){.split{grid-template-columns:1fr}.days{flex-wrap:wrap}.day{flex-basis:calc(var(--w,1)*105px)}}
 @media (max-width:520px){.brand h1{font-size:18px}.kv{grid-template-columns:1fr}.list .it{grid-template-columns:62px 1fr}.list .it .days-left{grid-column:2}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -253,6 +255,10 @@ const fmtLong=s=>{const d=parse(s);return `${DOW[d.getDay()]} ${d.getDate()} ${M
 const daysTo=s=>Math.round((parse(s)-today())/864e5);
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const DAYKINDS=[["regular","Weekly meeting"],["extra","Additional meeting"],["task","Activity"],["event","Happening or travel"]];
+const dayItems=d=>d.items.map(i=>typeof i==="string"?{text:i}:i).map(i=>({text:i.text,kind:DAYKINDS.some(k=>k[0]===i.kind)?i.kind:"extra"}));
+/* busier days get wider boxes: small dashed items count for less */
+const dayW=d=>Math.min(3,1+dayItems(d).reduce((n,i)=>n+(i.kind==="event"?.1:.25),0)).toFixed(2);
+const dayList=(d,ev)=>{const l=dayItems(d).filter(i=>(i.kind==="event")===ev);return l.length?`<ul${ev?' class="evs"':""}>${l.map(i=>`<li class="k-${i.kind}">${esc(i.text)}</li>`).join("")}</ul>`:""};
 const latest=p=>(p.updates&&p.updates[0])||null;
 // Projects tab order: latest dated update first; `at` (ISO time) breaks same-day ties; edits made on the page count too.
 const updatedAt=p=>{const u=latest(p)||{},a=u.at||u.date||"",o=(OVR[p.id]||{}).at||"";return a>o?a:o};
@@ -323,9 +329,9 @@ function renderWeek(m){
   m.innerHTML=`<section class="view">
    <div class="weekhead"><div><div class="eyebrow">Week of</div><h2>${esc(W.label.replace(/^w\/c /,""))}</h2></div>
      <span class="muted">${esc(D.meta.checkin)}</span></div>
-   <div class="days">${W.days.map(d=>`<div class="day ${d.date===t?"today":""} ${d.date<t?"past":""}">
+   <div class="days">${W.days.map(d=>`<div class="day ${d.date===t?"today":""} ${d.date<t?"past":""}" style="--w:${dayW(d)}">
       <div><div class="dname">${esc(fmtLong(d.date))}</div>${d.loc?`<div class="dloc">${esc(d.loc)}</div>`:""}</div>
-      ${d.items.length?`<ul>${d.items.map(i=>typeof i==="string"?{text:i}:i).map(i=>`<li class="k-${DAYKINDS.some(k=>k[0]===i.kind)?i.kind:"extra"}">${esc(i.text)}</li>`).join("")}</ul>`:""}
+      ${dayList(d,true)}${dayList(d,false)}
       ${d.note?`<div class="note">${esc(d.note)}</div>`:(!d.items.length?`<div class="note">Nothing logged</div>`:"")}</div>`).join("")}</div>
    <div class="daykey">${DAYKINDS.map(([k,l])=>`<span><i class="sw k-${k}"></i>${l}</span>`).join("")}</div>
    <div class="panel onkey" style="margin:16px 0"><h2 style="margin:0 0 6px">OneNote key</h2><div class="small-note" style="margin:0;display:flex;flex-wrap:wrap;gap:6px 18px">
