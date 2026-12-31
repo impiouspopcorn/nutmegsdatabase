@@ -16,7 +16,7 @@ Claude artifact (file `data/tracker.json`); its link is in the owner's project i
 
 ## Data shape (tracker.json)
 - `meta.updated` – date of the last check-in. `meta.updatedAt` – ISO time (UTC) of this rebuild; set it at every update. The header shows it so the owner can tell whether she is on the latest version.
-- `week` – `label`, `days[{date, items[], note}]`, `priorities{must,should,iftime,ahead}[{text,pid,done}]` (`iftime` = optional work this week only; `ahead` = Looking ahead, its own section), `added[]` (new tasks mid-week), `ellis[]` + `ellisNote`, `george[]` (GW catch-up points), `esweekly[]` + `esNote` (Energy Services weekly, Mon 8:30), `waiting[]` (see Rules), `super6` (weekly reminder text). List items are `{text,pid,done}`.
+- `week` – `label`, `days[{date, loc, items[{text, kind}], note}]` (see Days panel), `priorities{must,should,iftime,ahead}[{text,pid,done}]` (`iftime` = optional work this week only; `ahead` = Looking ahead, its own section), `added[]` (new tasks mid-week), `ellis[]` + `ellisNote`, `george[]` (GW catch-up points), `esweekly[]` + `esNote` (Energy Services weekly, Mon 8:30), `waiting[]` (see Rules), `super6` (weekly reminder text). List items are `{text,pid,done}`.
 - Copy for OneNote follows the owner's OneNote order: Tasks at start of the week, Ellis work this week, GW catch-up, ES Weekly, Super 6.
 - `projects[]` – `id, theme` (strategy pillar: Net zero pathway | Fair transition | Data & innovation | Embed in decisions | Supply chain | Team & admin; `area` keeps the old grouping), `claudeProject, title, detail, status, rag, flag, owner, due, next, why, decision, updates[{date,at,status,text}]` (newest first). The Projects tab always lists the most recently updated project first (owner, 29 Dec 2026), so give each new update an `at` ISO time (UTC, starting with the same `date`) to order same-day updates. Bulk housekeeping such as retagging gets no update line, so it doesn't reorder the list.
 - `okrs` – the current quarter's OKRs, shown on the OKRs tab: `quarter, label, sets[{owner, objectives[{n, text, krs[{n, text, pids[]}]}]}]`. `pids` are the projects that deliver each key result; those projects get an "OKR" label automatically, so don't put OKR in `flag`. Text in square brackets is a target the owner hasn't set: never fill it in. Replace the whole block each quarter (owner, 30 Dec 2026).
@@ -54,7 +54,7 @@ Claude artifact (file `data/tracker.json`); its link is in the owner's project i
 ## Audiences (learned from the owner)
 - George (GW catch-up): board member. Only very high-level items: strategic decisions, risks that need his weight, resourcing, major milestones. No operational detail (e.g. Football Rebooted data issues) and nothing he has already heard.
 - Energy Services weekly (Mon 8:30, formerly "HS weekly"): George's department meeting (field services incl. metering and solar). Only critical, very high-level updates relevant that week – e.g. the strategy launch, events. Plug-in solar is always of interest, at headline level only.
-- Days panel: log every meeting that isn't weekly: one-offs (AI Council, SGG, Football Rebooted, external meetings) and fortnightly or monthly ones (EV bi-weekly, Energy Services monthly, external affairs catch-up, LT feedback, 1:1s with Ellis). Leave out only weekly meetings: ES weekly, start/end of week team meetings, the George weekly catch-up, PR weekly (owner, 7 Dec 2026; replaces the 30 Nov rule).
+- Days panel (owner, 31 Dec 2026; replaces the 7 Dec rule): show every meeting, weekly ones included, colour-coded by `kind`. `regular` (grey) = weekly meetings: ES weekly, start/end of week team meetings, George weekly catch-up, PR weekly. `extra` (green) = every other meeting: one-offs and fortnightly or monthly ones (EV bi-weekly, Energy Services monthly, external affairs catch-up, 1:1s). `task` (pale blue) = activities planned for that day (e.g. board report). `event` (dashed outline) = things happening that aren't meetings, and travel (e.g. EDF takes over, drive back). Set `loc` whenever she isn't at home (e.g. "Hutwood Court"); it shows under the date, never as an item. Leave out cancelled meetings.
 
 ## OneNote conventions (agreed 20 Nov 2026; key shown on the This week page)
 - Tick = done. "→ next step" = progressed, not finished: log it as a project update with the new `next`.
@@ -75,7 +75,7 @@ Claude artifact (file `data/tracker.json`); its link is in the owner's project i
 
 ## Context
 - Social Spark is a social-housing solar initiative run by George and Caitlin – not a sustainability team project.
-- Only weekly meetings stay off the days panel; anything fortnightly, monthly or one-off is shown (owner, 7 Dec 2026). Energy Services monthly is a big one: it's why she goes to Hutwood Court.
+- Energy Services monthly is a big one: it's why she goes to Hutwood Court.
 
 ## Board report and newsletter
 - The Briefs tab has Board report and Newsletter views for any month, built from that month's updates and wins, grouped by pillar. Pillar columns follow the monthly-sustainability-reporting skill.

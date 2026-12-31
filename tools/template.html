@@ -9,7 +9,7 @@
 :root{
   --bg:#eef2f0; --surface:#ffffff; --sunk:#e4eae7; --ink:#15201b; --muted:#56655e; --line:#d3dcd8;
   --accent:#1d6b58; --accent-ink:#ffffff; --accent-soft:#dcebe5;
-  --red:#b93a26; --red-soft:#f7e1dc; --amber:#a86d06; --amber-soft:#f8ecd2; --green:#2c7d47; --green-soft:#dcefe2; --grey:#77827d; --grey-soft:#e6eae8;
+  --red:#b93a26; --red-soft:#f7e1dc; --amber:#a86d06; --amber-soft:#f8ecd2; --green:#2c7d47; --green-soft:#dcefe2; --grey:#77827d; --grey-soft:#e6eae8; --blue-soft:#d9e8f7; --blue-ink:#1d4468;
   --focus:#1d6b58;
   --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
   --f-body:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
@@ -19,12 +19,12 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0f1513; --surface:#18201d; --sunk:#121a17; --ink:#e3ebe7; --muted:#97a69f; --line:#2a3531;
   --accent:#6cc3a4; --accent-ink:#0b1411; --accent-soft:#1d332b;
-  --red:#f08a74; --red-soft:#3a1f1a; --amber:#e9b04f; --amber-soft:#3a2c12; --green:#7fcf98; --green-soft:#1b3324; --grey:#9aa59f; --grey-soft:#242d29;
+  --red:#f08a74; --red-soft:#3a1f1a; --amber:#e9b04f; --amber-soft:#3a2c12; --green:#7fcf98; --green-soft:#1b3324; --grey:#9aa59f; --grey-soft:#242d29; --blue-soft:#1a2f44; --blue-ink:#b4d3f0;
   --focus:#6cc3a4; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0f1513; --surface:#18201d; --sunk:#121a17; --ink:#e3ebe7; --muted:#97a69f; --line:#2a3531;
   --accent:#6cc3a4; --accent-ink:#0b1411; --accent-soft:#1d332b;
-  --red:#f08a74; --red-soft:#3a1f1a; --amber:#e9b04f; --amber-soft:#3a2c12; --green:#7fcf98; --green-soft:#1b3324; --grey:#9aa59f; --grey-soft:#242d29;
+  --red:#f08a74; --red-soft:#3a1f1a; --amber:#e9b04f; --amber-soft:#3a2c12; --green:#7fcf98; --green-soft:#1b3324; --grey:#9aa59f; --grey-soft:#242d29; --blue-soft:#1a2f44; --blue-ink:#b4d3f0;
   --focus:#6cc3a4; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5}
@@ -74,6 +74,14 @@ section.view{display:grid;gap:22px}
 .day .dname{font-family:var(--f-display);font-weight:700;font-size:15px}
 .day ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
 .day li{font-size:13px;background:var(--sunk);border-radius:6px;padding:4px 7px}
+.day .dloc{font-size:12px;font-weight:600;color:var(--accent)}
+.day li.k-extra,.sw.k-extra{background:var(--green-soft)}
+.day li.k-regular,.sw.k-regular{background:var(--grey-soft)}
+.day li.k-task,.sw.k-task{background:var(--blue-soft);color:var(--blue-ink)}
+.day li.k-event,.sw.k-event{background:none;border:1px dashed var(--muted);font-style:italic}
+.daykey{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:12px;color:var(--muted)}
+.daykey span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:16px;height:12px;border-radius:3px;display:inline-block}
 .day .note{font-size:12px;color:var(--muted);font-style:italic}
 .split{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
 .todo{list-style:none;margin:0;padding:0;display:grid}
@@ -244,6 +252,7 @@ const fmt=s=>{if(!s)return"";const p=s.split("-");const d=parse(s);return p.leng
 const fmtLong=s=>{const d=parse(s);return `${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`};
 const daysTo=s=>Math.round((parse(s)-today())/864e5);
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const DAYKINDS=[["regular","Weekly meeting"],["extra","Additional meeting"],["task","Activity"],["event","Happening or travel"]];
 const latest=p=>(p.updates&&p.updates[0])||null;
 // Projects tab order: latest dated update first; `at` (ISO time) breaks same-day ties; edits made on the page count too.
 const updatedAt=p=>{const u=latest(p)||{},a=u.at||u.date||"",o=(OVR[p.id]||{}).at||"";return a>o?a:o};
@@ -315,9 +324,10 @@ function renderWeek(m){
    <div class="weekhead"><div><div class="eyebrow">Week of</div><h2>${esc(W.label.replace(/^w\/c /,""))}</h2></div>
      <span class="muted">${esc(D.meta.checkin)}</span></div>
    <div class="days">${W.days.map(d=>`<div class="day ${d.date===t?"today":""} ${d.date<t?"past":""}">
-      <div class="dname">${esc(fmtLong(d.date))}</div>
-      ${d.items.length?`<ul>${d.items.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>`:""}
+      <div><div class="dname">${esc(fmtLong(d.date))}</div>${d.loc?`<div class="dloc">${esc(d.loc)}</div>`:""}</div>
+      ${d.items.length?`<ul>${d.items.map(i=>typeof i==="string"?{text:i}:i).map(i=>`<li class="k-${DAYKINDS.some(k=>k[0]===i.kind)?i.kind:"extra"}">${esc(i.text)}</li>`).join("")}</ul>`:""}
       ${d.note?`<div class="note">${esc(d.note)}</div>`:(!d.items.length?`<div class="note">Nothing logged</div>`:"")}</div>`).join("")}</div>
+   <div class="daykey">${DAYKINDS.map(([k,l])=>`<span><i class="sw k-${k}"></i>${l}</span>`).join("")}</div>
    <div class="panel onkey" style="margin:16px 0"><h2 style="margin:0 0 6px">OneNote key</h2><div class="small-note" style="margin:0;display:flex;flex-wrap:wrap;gap:6px 18px">
      <span><b>✓ tick</b> done</span><span><b>→</b> progressed, next step</span><span><b>W: who, what</b> waiting on someone</span><span><b>⭐ or WIN:</b> a win (add a number or quote)</span><span><b>dd/mm</b> new deadline or meeting</span><span><b>NEW</b> could be a project</span></div></div>
    <div class="split">
